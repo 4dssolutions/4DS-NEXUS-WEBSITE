@@ -4,7 +4,7 @@
   const SITE_NAME = '4DS Nexus';
   const COMPANY = '4DS Solutions (Pty) Ltd';
   const DEFAULT_IMAGE = `${SITE_URL}/assets/og-card.png`;
-  const LOGO_IMAGE = `${SITE_URL}/assets/4ds-og.png`;
+  const LOGO_IMAGE = `${SITE_URL}/assets/4ds-logo-wordmark.png`;
   const PHONE = '+27646552995';
   const EMAIL = window.CONTACT_EMAIL || '4dssolutions@gmail.com';
 

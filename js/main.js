@@ -731,9 +731,10 @@ function renderFooter() {
 
 function initFavicon() {
   const icons = [
-    { rel: 'icon', type: 'image/png', sizes: '32x32', href: `/assets/favicon-32.png` },
-    { rel: 'icon', type: 'image/png', sizes: '16x16', href: `/assets/favicon-16.png` },
-    { rel: 'apple-touch-icon', sizes: '180x180', href: `/assets/apple-touch-icon.png` },
+    { rel: 'icon', sizes: 'any', href: '/favicon.ico' },
+    { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/assets/favicon-32.png' },
+    { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/assets/favicon-16.png' },
+    { rel: 'apple-touch-icon', sizes: '180x180', href: '/assets/apple-touch-icon.png' },
   ];
 
   icons.forEach(({ rel, type, sizes, href }) => {
@@ -747,6 +748,7 @@ function initFavicon() {
       document.head.appendChild(link);
     }
     if (type) link.type = type;
+    else link.removeAttribute('type');
     if (sizes) link.sizes = sizes;
     link.href = href;
   });
