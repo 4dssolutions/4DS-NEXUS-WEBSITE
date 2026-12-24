@@ -9967,6 +9967,85 @@ html.is-page-ready #footer-placeholder { transition-delay: 300ms; }
   display: none;
 }
 
+.bottom-dock-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #3f3f46;
+  text-decoration: none;
+  border-radius: 18px;
+}
+
+.bottom-dock-item.is-active {
+  background: #ececef;
+  color: #111111;
+}
+
+.bottom-dock-item:hover,
+.bottom-dock-item:focus-visible {
+  color: #111111;
+}
+
+.bottom-dock-item:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 1px;
+}
+
+.bottom-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: inherit;
+}
+
+.bottom-dock-icon .icon {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  filter: none;
+}
+
+.bottom-dock-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: inherit;
+}
+
+.bottom-dock-item.is-active .bottom-dock-label {
+  font-weight: 700;
+}
+
+.bottom-dock-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.bottom-dock-item:hover .bottom-dock-tip,
+.bottom-dock-item:focus-visible .bottom-dock-tip {
+  opacity: 1;
+}
+
 @media (max-width: 1024px) {
   .bottom-dock {
     display: flex;
@@ -9988,19 +10067,6 @@ html.is-page-ready #footer-placeholder { transition-delay: 300ms; }
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
   }
 
-  .bottom-dock-item {
-    color: #5a5a62;
-  }
-
-  .bottom-dock-item.is-active {
-    background: #f0f0f2;
-    color: #1a1a1a;
-  }
-
-  .bottom-dock-tip {
-    background: #1a1a1a;
-  }
-
   [data-theme="dark"] .bottom-dock {
     background: #2c2c30;
     border-color: transparent;
@@ -10008,12 +10074,21 @@ html.is-page-ready #footer-placeholder { transition-delay: 300ms; }
   }
 
   [data-theme="dark"] .bottom-dock-item {
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(255, 255, 255, 0.78);
   }
 
   [data-theme="dark"] .bottom-dock-item.is-active {
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+
+  [data-theme="dark"] .bottom-dock-item:hover,
+  [data-theme="dark"] .bottom-dock-item:focus-visible {
+    color: #ffffff;
+  }
+
+  [data-theme="dark"] .bottom-dock-item:focus-visible {
+    outline-color: #ffffff;
   }
 
   .site-footer {
@@ -10024,72 +10099,6 @@ html.is-page-ready #footer-placeholder { transition-delay: 300ms; }
   .cookie-banner.is-visible {
     bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
-}
-
-.bottom-dock-item {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  color: rgba(255, 255, 255, 0.62);
-  text-decoration: none;
-  border-radius: 18px;
-}
-
-.bottom-dock-item.is-active {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-}
-
-.bottom-dock-icon {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-}
-
-.bottom-dock-icon .icon {
-  width: 20px;
-  height: 20px;
-  filter: none;
-}
-
-.bottom-dock-label {
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-}
-
-.bottom-dock-item.is-active .bottom-dock-label {
-  font-weight: 700;
-}
-
-.bottom-dock-tip {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  transform: translateX(-50%);
-  padding: 4px 8px;
-  background: #111;
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  border-radius: 4px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-
-.bottom-dock-item:hover .bottom-dock-tip,
-.bottom-dock-item:focus-visible .bottom-dock-tip {
-  opacity: 1;
 }
 
 /* Catalog polish — light default over photo hero + white bands */
