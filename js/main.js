@@ -189,7 +189,9 @@ const WHATSAPP_URL = 'https://wa.me/27646552995';
 const MOBILE_NAV_BREAKPOINT = 768;
 const LINKEDIN_URL = 'https://www.linkedin.com/in/4ds-solutions-33ab62417';
 const INSTAGRAM_URL = 'https://www.instagram.com/4dssolutions/';
-const SITE_CONTACT_EMAIL = '4dssolutions@gmail.com';
+const SITE_CONTACT_EMAIL_USER = '4dssolutions';
+const SITE_CONTACT_EMAIL_DOMAIN = 'gmail.com';
+const SITE_CONTACT_EMAIL = `${SITE_CONTACT_EMAIL_USER}@${SITE_CONTACT_EMAIL_DOMAIN}`;
 
 const LINKEDIN_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>';
 const INSTAGRAM_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.75-3.1a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3z"/></svg>';
@@ -505,7 +507,7 @@ function renderHeader() {
           <form class="header-search" role="search" action="/consulting" method="get" id="headerSearch">
             <label class="visually-hidden" for="headerSearchInput">Search 4DS Nexus</label>
             <svg class="header-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <input id="headerSearchInput" type="search" name="q" placeholder="Search 4DS Nexus for services, solutions, pricing…" autocomplete="off">
+            <input id="headerSearchInput" type="search" name="q" placeholder="Search 4DS Nexus for services, solutions, pricing…" autocomplete="off" maxlength="80">
           </form>
           <div class="header-tools">
             <button type="button" class="header-icon-btn header-search-toggle" id="headerSearchToggle" aria-label="Search" aria-expanded="false" aria-controls="siteSearchPanel">
@@ -705,7 +707,7 @@ function renderFooter() {
           </div>
           <div class="footer-col">
             <h4>Connect</h4>
-            <a href="mailto:${SITE_CONTACT_EMAIL}">${SITE_CONTACT_EMAIL}</a>
+            <a href="/contact" data-protected-email>Email our team</a>
             <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">+27 64 655 2995</a>
             <a href="/contact">Contact Form</a>
             <p class="footer-meta">Mon–Fri, 08:00–17:00 SAST</p>
@@ -1520,7 +1522,21 @@ let captchaVerified = false;
 let turnstileUnavailable = false;
 
 function getContactEmail() {
-  return window.CONTACT_EMAIL || SITE_CONTACT_EMAIL;
+  const configured = String(window.CONTACT_EMAIL || '').trim();
+  if (configured && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(configured)) return configured;
+  return SITE_CONTACT_EMAIL;
+}
+
+function initProtectedEmails() {
+  const email = getContactEmail();
+  document.querySelectorAll('[data-protected-email]').forEach((el) => {
+    if (el.tagName === 'A') {
+      el.setAttribute('href', `mailto:${email}`);
+      if (el.dataset.keepLabel !== '1') el.textContent = email;
+    } else {
+      el.textContent = email;
+    }
+  });
 }
 
 function hasAutomaticFormDelivery() {
@@ -1531,11 +1547,136 @@ function usesWeb3FormsHCaptcha() {
   return hasAutomaticFormDelivery() && window.WEB3FORMS_HCAPTCHA !== false;
 }
 
+const CONTACT_HONEYPOT_FIELDS = ['website', 'company_url', 'fax_number', 'account_code'];
+const CONTACT_MIN_FILL_MS = 3000;
+const CONTACT_RATE_WINDOW_MS = 15 * 60 * 1000;
+const CONTACT_RATE_MAX_ATTEMPTS = 5;
+const CONTACT_SUCCESS_COOLDOWN_MS = 90 * 1000;
+const CONTACT_ATTEMPT_KEY = '4ds-contact-attempts';
+const CONTACT_SUCCESS_KEY = '4ds-contact-last-success';
+const CONTACT_ALLOWED_INTERESTS = new Set([
+  '', 'demo', 'core', 'growth', 'professional', 'business', 'enterprise',
+  'custom-managed', 'catalogue', 'pricing', 'website', 'partnership', 'other',
+]);
+const CONTACT_SPAM_PATTERNS = [
+  /\b(viagra|cialis|levitra|casino|porn|xxx|crypto\s*giveaway|buy\s*followers|seo\s*backlinks?|essay\s*writing)\b/i,
+  /\b(work\s*from\s*home\s*\$|make\s*\$\d+|double\s*your\s*(bitcoin|btc|crypto))\b/i,
+];
+
 function isContactHoneypotClean(form) {
-  if (form.querySelector('[name="website"]')?.value) return false;
-  if (form.querySelector('[name="company_url"]')?.value) return false;
+  if (CONTACT_HONEYPOT_FIELDS.some((name) => String(form.querySelector(`[name="${name}"]`)?.value || '').trim())) {
+    return false;
+  }
   if (form.querySelector('[name="botcheck"]')?.checked) return false;
   return true;
+}
+
+function readStoredJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStoredJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+function getContactRateState() {
+  const now = Date.now();
+  const attempts = (readStoredJson(CONTACT_ATTEMPT_KEY, []) || [])
+    .map(Number)
+    .filter((ts) => Number.isFinite(ts) && now - ts < CONTACT_RATE_WINDOW_MS);
+  const lastSuccess = Number(readStoredJson(CONTACT_SUCCESS_KEY, 0)) || 0;
+  return { now, attempts, lastSuccess };
+}
+
+function recordContactAttempt() {
+  const { now, attempts } = getContactRateState();
+  attempts.push(now);
+  writeStoredJson(CONTACT_ATTEMPT_KEY, attempts);
+}
+
+function recordContactSuccess() {
+  writeStoredJson(CONTACT_SUCCESS_KEY, Date.now());
+}
+
+function checkContactRateLimit() {
+  const { now, attempts, lastSuccess } = getContactRateState();
+  if (lastSuccess && now - lastSuccess < CONTACT_SUCCESS_COOLDOWN_MS) {
+    return { ok: false, message: 'Please wait a moment before sending another message.' };
+  }
+  if (attempts.length >= CONTACT_RATE_MAX_ATTEMPTS) {
+    return { ok: false, message: 'Too many attempts. Please wait a few minutes and try again.' };
+  }
+  return { ok: true };
+}
+
+function countUrls(text) {
+  const matches = String(text || '').match(/(https?:\/\/|www\.)[^\s]+/gi);
+  return matches ? matches.length : 0;
+}
+
+function looksLikeSpamContent(values) {
+  const blob = values.join('\n');
+  if (CONTACT_SPAM_PATTERNS.some((pattern) => pattern.test(blob))) return true;
+  if (countUrls(blob) >= 3) return true;
+  if (/<[^>]+>/.test(blob)) return true;
+  if (/(.)\1{12,}/.test(blob)) return true;
+  return false;
+}
+
+function isReasonableEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 254;
+}
+
+function validateContactSubmission(form) {
+  const firstName = String(form.firstName?.value || '').trim();
+  const lastName = String(form.lastName?.value || '').trim();
+  const email = String(form.email?.value || '').trim();
+  const phone = String(form.phone?.value || '').trim();
+  const company = String(form.company?.value || '').trim();
+  const message = String(form.message?.value || '').trim();
+  const interest = String(form.interest?.value || '');
+
+  if (firstName.length < 1 || firstName.length > 80 || lastName.length < 1 || lastName.length > 80) {
+    return { ok: false, message: 'Please enter a valid first and last name.' };
+  }
+  if (!isReasonableEmail(email)) {
+    return { ok: false, message: 'Please enter a valid email address.' };
+  }
+  if (phone && (phone.length > 30 || !/^[+\d\s().-]{6,30}$/.test(phone))) {
+    return { ok: false, message: 'Please enter a valid phone number.' };
+  }
+  if (company.length > 120 || message.length > 4000) {
+    return { ok: false, message: 'Please shorten your message or company name and try again.' };
+  }
+  if (!CONTACT_ALLOWED_INTERESTS.has(interest)) {
+    return { ok: false, message: 'Please choose a valid enquiry type.' };
+  }
+  if (countUrls(firstName) || countUrls(lastName) || countUrls(email) || countUrls(company)) {
+    return { ok: false, message: 'Please remove links from your name, email, or company fields.' };
+  }
+  if (looksLikeSpamContent([firstName, lastName, email, company, message])) {
+    return { ok: false, message: 'Your message looks like automated spam. Please revise it and try again.' };
+  }
+
+  const startedAt = Number(form.querySelector('[name="form_started_at"]')?.value || 0);
+  if (!startedAt || Date.now() - startedAt < CONTACT_MIN_FILL_MS) {
+    return { ok: false, message: 'Please take a moment to complete the form before sending.' };
+  }
+
+  return { ok: true };
+}
+
+function clipField(value, max) {
+  return String(value || '').trim().slice(0, max);
 }
 
 function getHCaptchaResponse(form) {
@@ -1608,19 +1749,22 @@ function isContactCaptchaReady(form) {
 
 function buildContactPayload(form) {
   const fd = new FormData(form);
-  const interest = fd.get('interest') || 'General enquiry';
+  const interest = clipField(fd.get('interest'), 40) || 'General enquiry';
+  const firstName = clipField(fd.get('firstName'), 80);
+  const lastName = clipField(fd.get('lastName'), 80);
   const payload = {
     access_key: window.WEB3FORMS_ACCESS_KEY,
     subject: `4DS Nexus enquiry: ${interest}`,
-    from_name: `${fd.get('firstName')} ${fd.get('lastName')}`.trim(),
-    name: `${fd.get('firstName')} ${fd.get('lastName')}`.trim(),
-    email: fd.get('email'),
-    phone: fd.get('phone') || 'Not provided',
-    company: fd.get('company') || 'Not provided',
+    from_name: `${firstName} ${lastName}`.trim(),
+    name: `${firstName} ${lastName}`.trim(),
+    email: clipField(fd.get('email'), 254),
+    phone: clipField(fd.get('phone'), 30) || 'Not provided',
+    company: clipField(fd.get('company'), 120) || 'Not provided',
     interest,
-    contact_method: fd.get('contactMethod') || 'Not specified',
-    timeline: fd.get('priority') || 'Not specified',
-    message: fd.get('message') || '',
+    contact_method: clipField(fd.get('contactMethod'), 40) || 'Not specified',
+    timeline: clipField(fd.get('priority'), 40) || 'Not specified',
+    message: clipField(fd.get('message'), 4000),
+    botcheck: '',
   };
   const hCaptchaToken = getHCaptchaResponse(form);
   if (usesWeb3FormsHCaptcha() && hCaptchaToken) {
@@ -1642,14 +1786,30 @@ async function submitContactForm(form) {
   return data;
 }
 
-function showContactFormSuccess(message) {
+function showContactFormSuccess(message, extraLink) {
   const form = document.getElementById('contactForm');
   const success = document.getElementById('formSuccess');
   if (form) form.style.display = 'none';
-  if (success) {
-    success.innerHTML = `<h3>Thank you!</h3><p>${message}</p>`;
-    success.classList.add('show');
+  if (!success) return;
+  success.replaceChildren();
+  const heading = document.createElement('h3');
+  heading.textContent = 'Thank you!';
+  const copy = document.createElement('p');
+  copy.textContent = message;
+  if (extraLink) {
+    copy.append(' ');
+    copy.append(extraLink);
   }
+  success.append(heading, copy);
+  success.classList.add('show');
+}
+
+function buildMailtoFallbackLink() {
+  const email = getContactEmail();
+  const link = document.createElement('a');
+  link.href = `mailto:${email}`;
+  link.textContent = email;
+  return link;
 }
 
 function resetContactCaptcha() {
@@ -1696,7 +1856,8 @@ function waitForTurnstile(callback, attempts = 50) {
       err?.classList.remove('show');
     } else {
       if (err) {
-        err.innerHTML = `Security check could not load. You can still email us at <a href="mailto:${getContactEmail()}">${getContactEmail()}</a> or use WhatsApp.`;
+        err.replaceChildren();
+        err.append('Security check could not load. You can still email us at ', buildMailtoFallbackLink(), ' or use WhatsApp.');
         err.classList.add('show');
       }
       if (btn) {
@@ -1845,6 +2006,9 @@ function initContactForm() {
     submitBtn.disabled = false;
   }
 
+  const startedField = form.querySelector('[name="form_started_at"]');
+  if (startedField && !startedField.value) startedField.value = String(Date.now());
+
   const priorityFields = form.querySelectorAll('.form-priority input[required]');
 
   function validateField(input) {
@@ -1888,6 +2052,24 @@ function initContactForm() {
     if (!isContactHoneypotClean(form)) return;
 
     const captchaError = document.getElementById('captchaError');
+    const rateCheck = checkContactRateLimit();
+    if (!rateCheck.ok) {
+      if (captchaError) {
+        captchaError.textContent = rateCheck.message;
+        captchaError.classList.add('show');
+      }
+      return;
+    }
+
+    const contentCheck = validateContactSubmission(form);
+    if (!contentCheck.ok) {
+      if (captchaError) {
+        captchaError.textContent = contentCheck.message;
+        captchaError.classList.add('show');
+      }
+      return;
+    }
+
     const hCaptchaCheck = validateHCaptcha(form);
 
     if (!hCaptchaCheck.ok) {
@@ -1907,18 +2089,22 @@ function initContactForm() {
     }
 
     captchaError?.classList.remove('show');
+    recordContactAttempt();
     setButtonLoading(submitBtn, true, 'Sending…');
 
     try {
       if (hasAutomaticFormDelivery()) {
         await submitContactForm(form);
+        recordContactSuccess();
         showContactFormSuccess('Your message has been sent. Our team will be in touch shortly.');
         return;
       }
 
       setButtonLoading(submitBtn, false);
+      recordContactSuccess();
       showContactFormSuccess(
-        `Your message is ready to send. If your email app did not open, contact us at <a href="mailto:${getContactEmail()}">${getContactEmail()}</a>.`
+        'Your message is ready to send. If your email app did not open, contact us at',
+        buildMailtoFallbackLink()
       );
       window.location.href = buildContactMailto(form);
     } catch (err) {
@@ -2217,7 +2403,14 @@ function initNavigationLoader() {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
     e.preventDefault();
-    const href = link.href;
+    let href = '';
+    try {
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin) return;
+      href = url.href;
+    } catch {
+      return;
+    }
     const root = document.documentElement;
     root.classList.add('is-page-leaving');
     root.classList.remove('is-page-ready');
@@ -2282,7 +2475,12 @@ function initReloadControls() {
 }
 
 function scrollToLocationHash() {
-  const id = decodeURIComponent((window.location.hash || '').slice(1));
+  let id = '';
+  try {
+    id = decodeURIComponent((window.location.hash || '').slice(1));
+  } catch {
+    return;
+  }
   if (!id) return;
   const el = document.getElementById(id);
   if (!el) return;
@@ -2326,6 +2524,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCustomSelects();
   initContactPrefill();
   initSocialLinks();
+  initProtectedEmails();
   initCounterAnimation();
   initReloadControls();
   scrollToLocationHash();

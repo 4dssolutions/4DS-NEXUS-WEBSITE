@@ -8,6 +8,9 @@
     return;
   }
 
+  /* Only rewrite same-origin pathnames — never treat query/hash as a redirect target. */
+  if (path.charAt(0) !== '/') return;
+
   if (/\/index\.html$/i.test(path)) {
     location.replace(path.replace(/\/index\.html$/i, '/') + suffix);
     return;

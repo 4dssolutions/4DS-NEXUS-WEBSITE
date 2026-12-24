@@ -1,5 +1,5 @@
 /* 4DS Solutions — Canon-style light catalog design system */
-/* Fonts loaded async via js/boot.js (preconnect + stylesheet) */
+/* Fonts self-hosted via /css/fonts.css */
 
 :root {
   /* Typography — Manrope for UI and display (not Inter/Playfair) */

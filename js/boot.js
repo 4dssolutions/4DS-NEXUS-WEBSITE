@@ -26,6 +26,7 @@
     add({ name: 'mobile-web-app-capable', content: 'yes' });
     add({ 'http-equiv': 'X-UA-Compatible', content: 'IE=edge' });
     add({ name: 'referrer', content: 'strict-origin-when-cross-origin' });
+    add({ 'http-equiv': 'X-Content-Type-Options', content: 'nosniff' });
   }
 
   ensureCompatMeta();
@@ -46,13 +47,11 @@
 
   headLink('dns-prefetch', 'https://www.4dsnexus.co.za');
   headLink('preconnect', 'https://www.4dsnexus.co.za');
-  headLink('preconnect', 'https://fonts.googleapis.com');
-  headLink('preconnect', 'https://fonts.gstatic.com', { crossorigin: '' });
 
-  if (!document.querySelector('link[data-4ds-fonts]')) {
+  if (!document.querySelector('link[href="/css/fonts.css"], link[data-4ds-fonts]')) {
     const fonts = document.createElement('link');
     fonts.rel = 'stylesheet';
-    fonts.href = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap';
+    fonts.href = asset('css/fonts.css');
     fonts.setAttribute('data-4ds-fonts', '1');
     document.head.appendChild(fonts);
   }

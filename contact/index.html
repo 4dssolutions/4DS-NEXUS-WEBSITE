@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://api.web3forms.com; script-src 'self' https://hcaptcha.com https://*.hcaptcha.com https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com https://challenges.cloudflare.com; font-src 'self'; img-src 'self' data: blob: https://hcaptcha.com https://*.hcaptcha.com https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com; connect-src 'self' https://api.web3forms.com https://hcaptcha.com https://*.hcaptcha.com https://challenges.cloudflare.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.googletagmanager.com https://connect.facebook.net https://www.facebook.com; frame-src https://hcaptcha.com https://*.hcaptcha.com https://challenges.cloudflare.com https://www.facebook.com; worker-src 'self' blob:; manifest-src 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Contact – CRM &amp; Website Quotes South Africa – 4DS</title>
   <meta name="description" content="Contact 4DS Solutions for CRM demos, website quotes, and custom software in Sandton, Pretoria, Cape Town, Durban, and across South Africa. WhatsApp +27 64 655 2995.">
   <script src="/js/redirect.js"></script>
@@ -28,6 +30,8 @@
   <meta name="twitter:description" content="Contact 4DS Solutions for CRM demos, website quotes, and custom software in Sandton, Pretoria, Cape Town, Durban, and across South Africa. WhatsApp +27 64 655 2995.">
   <meta name="twitter:image" content="https://www.4dsnexus.co.za/assets/og-card.png">
   <link rel="preload" href="/css/styles.css" as="style">
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/styles.css">
   <script src="/js/boot.js" defer></script>
   <script src="/js/main.js" defer></script>
@@ -55,7 +59,7 @@
             <div class="contact-item-icon" data-icon="mail"></div>
             <div>
               <h4>Email</h4>
-              <p><a href="mailto:4dssolutions@gmail.com">4dssolutions@gmail.com</a></p>
+              <p><a href="/contact" data-protected-email>Email our team</a></p>
             </div>
           </div>
           <div class="contact-item">
@@ -103,24 +107,24 @@
               <div class="form-row">
                 <div class="form-group form-priority">
                   <label for="firstName">First Name <span class="req-badge">Required</span></label>
-                  <input type="text" id="firstName" name="firstName" required autocomplete="given-name" aria-required="true">
+                  <input type="text" id="firstName" name="firstName" required autocomplete="given-name" aria-required="true" maxlength="80" minlength="1">
                   <span class="form-field-error" id="firstNameError">Please enter your first name.</span>
                 </div>
                 <div class="form-group form-priority">
                   <label for="lastName">Last Name <span class="req-badge">Required</span></label>
-                  <input type="text" id="lastName" name="lastName" required autocomplete="family-name" aria-required="true">
+                  <input type="text" id="lastName" name="lastName" required autocomplete="family-name" aria-required="true" maxlength="80" minlength="1">
                   <span class="form-field-error" id="lastNameError">Please enter your last name.</span>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group form-priority">
                   <label for="email">Email Address <span class="req-badge">Required</span></label>
-                  <input type="email" id="email" name="email" required autocomplete="email" aria-required="true" inputmode="email">
+                  <input type="email" id="email" name="email" required autocomplete="email" aria-required="true" inputmode="email" maxlength="254">
                   <span class="form-field-error" id="emailError">Please enter a valid email address.</span>
                 </div>
                 <div class="form-group">
                   <label for="phone">Phone Number <span class="opt-badge">Optional</span></label>
-                  <input type="tel" id="phone" name="phone" placeholder="+27 ..." autocomplete="tel">
+                  <input type="tel" id="phone" name="phone" placeholder="+27 ..." autocomplete="tel" maxlength="30">
                 </div>
               </div>
             </fieldset>
@@ -129,7 +133,7 @@
               <legend class="form-legend">More about your enquiry <span class="form-legend-tag form-legend-tag--muted">Optional</span></legend>
             <div class="form-group">
               <label for="company">Company</label>
-              <input type="text" id="company" name="company">
+              <input type="text" id="company" name="company" autocomplete="organization" maxlength="120">
             </div>
             <div class="form-group">
               <label for="interest">I'm interested in</label>
@@ -181,10 +185,19 @@
               <label for="company_url">Company URL</label>
               <input type="text" id="company_url" name="company_url" tabindex="-1" autocomplete="off">
             </div>
+            <div class="form-honeypot" aria-hidden="true">
+              <label for="fax_number">Fax number</label>
+              <input type="text" id="fax_number" name="fax_number" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="form-honeypot" aria-hidden="true">
+              <label for="account_code">Account code</label>
+              <input type="text" id="account_code" name="account_code" tabindex="-1" autocomplete="off">
+            </div>
             <input type="checkbox" name="botcheck" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="hidden" name="form_started_at" id="formStartedAt" value="">
             <div class="form-group">
               <label for="message">Message</label>
-              <textarea id="message" name="message" placeholder="Tell us about your business and what you're looking for..."></textarea>
+              <textarea id="message" name="message" placeholder="Tell us about your business and what you're looking for..." maxlength="4000"></textarea>
             </div>
             <div class="form-group captcha-group" id="contactCaptcha">
               <label>Security check <span class="req-badge">Required</span></label>

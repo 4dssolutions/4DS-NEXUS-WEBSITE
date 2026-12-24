@@ -106,7 +106,7 @@
             <li class="cookie-pref">
               <div class="cookie-pref-copy">
                 <strong>Essential</strong>
-                <span>Theme, consent choice, and Cloudflare Turnstile on the contact form.</span>
+                <span>Theme, consent choice, and hCaptcha spam protection on the contact form.</span>
               </div>
               <span class="cookie-pref-badge">Always on</span>
             </li>
