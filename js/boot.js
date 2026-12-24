@@ -41,6 +41,7 @@
   }
 
   if (!document.querySelector('link[rel="icon"]')) {
+    headLink('icon', asset('favicon.ico'), { sizes: 'any' });
     headLink('icon', asset('assets/favicon-32.png'), { type: 'image/png', sizes: '32x32' });
   }
 

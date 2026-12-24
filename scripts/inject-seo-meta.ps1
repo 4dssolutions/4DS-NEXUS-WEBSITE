@@ -42,8 +42,10 @@ Get-ChildItem -Path $Root -Recurse -Filter '*.html' | ForEach-Object {
   <script>if(location.hostname==='www.4dsnexus.co.za')location.replace('https://4dsnexus.co.za'+location.pathname+location.search+location.hash);</script>
   <link rel="canonical" href="$canonical">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="icon" type="image/png" href="/assets/4ds-icon.png">
-  <link rel="apple-touch-icon" href="/assets/4ds-og.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="4DS Nexus">
