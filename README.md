@@ -42,13 +42,32 @@ In GitHub **Pages** settings, enter `4dsnexus.co.za` under **Custom domain** and
 
 Edit `js/config.js`:
 
-- `TURNSTILE_SITE_KEY` — Cloudflare Turnstile **site** key (public, used on the contact form)
+- `TURNSTILE_SITE_KEY` — optional Cloudflare Turnstile **site** key (public). Leave empty while the form uses Web3Forms hCaptcha.
 - `CONTACT_EMAIL` — enquiry email address
+- `WEB3FORMS_ACCESS_KEY` — public Web3Forms access key (restrict allowed domains in the Web3Forms dashboard)
+- `WEB3FORMS_HCAPTCHA` / `WEB3FORMS_HCAPTCHA_SITEKEY` — hCaptcha widget settings
 - `COOKIE_SETTINGS` — optional Google Analytics / Meta Pixel IDs
 
-**Never commit Turnstile secret keys or API secrets.** Only the public site key belongs in client-side config.
+**Never commit Turnstile secret keys, Web3Forms secrets, or API secrets.** Only public site keys belong in client-side config.
 
 See `js/config.example.js` for a template.
+
+## Security and spam protection
+
+This is a static GitHub Pages site, so browser protections are applied in HTML:
+
+- Content-Security-Policy and Referrer-Policy meta tags on every page
+- Self-hosted Manrope fonts (no Google Fonts CDN)
+- `/.well-known/security.txt` for vulnerability reports
+- Contact form: hCaptcha, honeypots, minimum fill time, rate limiting, field limits, and link-spam checks
+- Visible email addresses are assembled in JavaScript to reduce naive scraping
+
+GitHub Pages cannot set `X-Frame-Options`, `X-Content-Type-Options`, or `Permissions-Policy` response headers. Put the domain behind Cloudflare (or another CDN) if you want those headers, HSTS preload, WAF rules, or Turnstile in addition to hCaptcha.
+
+Also recommended at DNS / mail level (not controlled by this repo):
+
+- SPF, DKIM, and DMARC for any mail sent from `@4dsnexus.co.za`
+- Restrict the Web3Forms access key to `www.4dsnexus.co.za`
 
 ## Local preview
 
