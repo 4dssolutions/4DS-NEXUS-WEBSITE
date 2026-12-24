@@ -13,6 +13,7 @@ const assets = [
   ['rentz-apple-touch.png', 'https://www.getrentz.co.za/apple-touch-icon.png'],
   ['eyabantu-logo.png', 'https://life.eyabantu.co.za/branding/logo.png'],
   ['eyabantu-icon.png', 'https://life.eyabantu.co.za/branding/eyabantu-app-icon-180.png'],
+  ['wifibox-logo.svg', 'https://www.wifi-box.co.za/wifibox-logo.svg'],
 ];
 
 for (const [name, url] of assets) {

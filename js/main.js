@@ -443,18 +443,18 @@ function renderHeader() {
             <a href="${NEXUS_URL}">4DS Nexus overview</a>
             <a href="${NEXUS_URL}#modules">CRM, portals &amp; modules</a>
             <a href="${PRICING_URL}">Modular pricing</a>
-            <a href="/#products">Products we've built</a>
+            <a href="/consulting#products">Products we've built</a>
           </div>
           <a href="${NEXUS_URL}" class="mega-view-all">View platform →</a>
         </div>
         <div class="mega-col">
           <p class="mega-col-title">Product builds</p>
           <div class="mega-col-links">
-            <a href="/#product-security">Security control panel</a>
-            <a href="/#product-property">Property management app</a>
-            <a href="/#product-ecommerce">E-commerce apps</a>
+            <a href="/industries#security">Security control panel</a>
+            <a href="/custom-solutions#property">Property management app</a>
+            <a href="/services/websites#ecommerce">E-commerce apps</a>
           </div>
-          <a href="/#products" class="mega-view-all">View all products →</a>
+          <a href="/consulting#products" class="mega-view-all">View all products →</a>
         </div>
         <div class="mega-col">
           <p class="mega-col-title">Custom &amp; industries</p>
@@ -475,7 +475,7 @@ function renderHeader() {
             <span class="mega-cta-link">Book a demo →</span>
           </div>
         </a>
-        <a href="/#product-security" class="mega-cta-card">
+        <a href="/industries#security" class="mega-cta-card">
           <img src="/assets/screenshots/security-control-panel.png" alt="" width="320" height="180">
           <div>
             <strong>Security control panel</strong>
@@ -1070,10 +1070,10 @@ const SITE_SEARCH_INDEX = [
   { title: '4DS Nexus Platform', href: '/solutions/nexus', keywords: 'crm erp platform modules nexus' },
   { title: 'Pricing', href: '/pricing', keywords: 'pricing packages core enterprise' },
   { title: 'Industries', href: '/industries', keywords: 'security fleet retail field service' },
-  { title: 'Security Control Panel', href: '/#product-security', keywords: 'security control panel live playback panic portal cameras' },
-  { title: 'Property Management App', href: '/#product-property', keywords: 'property management tenants listings maintenance' },
-  { title: 'E-commerce Apps', href: '/#product-ecommerce', keywords: 'ecommerce ecommerce store checkout catalogue' },
-  { title: '4DS Nexus Products', href: '/#products', keywords: '4ds products builds saas platform' },
+  { title: 'Security Control Panel', href: '/industries#security', keywords: 'security control panel live playback panic portal cameras' },
+  { title: 'Property Management App', href: '/custom-solutions#property', keywords: 'property management tenants listings maintenance' },
+  { title: 'E-commerce Apps', href: '/services/websites#ecommerce', keywords: 'ecommerce ecommerce store checkout catalogue' },
+  { title: '4DS Nexus Products', href: '/consulting#products', keywords: '4ds products builds saas platform' },
   { title: 'Website Development', href: '/services/websites', keywords: 'website web ecommerce portal' },
   { title: 'POS Systems', href: '/services/pos', keywords: 'pos retail checkout till' },
   { title: 'CRM', href: '/services/crm', keywords: 'crm customers leads invoices' },
