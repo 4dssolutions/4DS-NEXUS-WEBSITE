@@ -10,25 +10,25 @@
   "lang": "en-ZA",
   "icons": [
     {
-      "src": "/assets/favicon-48.png",
+      "src": "/assets/favicon-48.png?v=2",
       "sizes": "48x48",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/apple-touch-icon.png",
+      "src": "/assets/apple-touch-icon.png?v=2",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/4ds-icon.png",
+      "src": "/assets/4ds-icon.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/4ds-icon-maskable.png",
+      "src": "/assets/4ds-icon-maskable.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
